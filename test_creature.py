@@ -29,9 +29,16 @@ creature.add_to_space(space)
 # Symulacja
 dt = 1 / 60
 
-for _ in range(600):
+for step in range(600):
     creature.update(dt)
     space.step(dt)
+
+    if step % 60 == 0:
+        a = creature.joints[0].body.position
+        b = creature.joints[1].body.position
+
+        distance = (b - a).length
+        print(f"Czas: {step / 60:.1f}s, odległość: {distance:.2f}")
 
 print("Pozycja stawu A:", creature.joints[0].body.position)
 print("Pozycja stawu B:", creature.joints[1].body.position)

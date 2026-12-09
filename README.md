@@ -27,6 +27,10 @@ $ F = strength \cdot (d - rest\_length) $
 
 Każdy mięsień ma własny czas skurczu i rozciągnięcia determinowane przez wewnętrzyny zegar. 
 
+Mięsień posiada tez tłumienie wyrazone wzorem:
+
+$ F = k(d-L) + c v $
+
 #### Specyfikacja budowy
 
 | Parametr | Opis | Ewolucja |

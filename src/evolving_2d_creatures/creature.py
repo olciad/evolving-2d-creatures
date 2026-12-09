@@ -81,12 +81,31 @@ class Muscle:
         if distance == 0:
             return
 
-        force_magnitude = self.strength * (distance - self.rest_length)
-        force = delta.normalized() * force_magnitude
+        direction = delta.normalized()
 
-        self.node_a.body.apply_force_at_world_point(force, self.node_a.body.position)
-        self.node_b.body.apply_force_at_world_point(-force, self.node_b.body.position)
+        # Prędkość względna stawów wzdłuż osi mięśnia
+        relative_velocity = (
+            self.node_b.body.velocity - self.node_a.body.velocity
+        )
+        velocity_along_muscle = relative_velocity.dot(direction)
 
+        # Siła sprężystości
+        spring_force = self.strength * (distance - self.rest_length)
+
+        # Siła tłumienia
+        damping_coefficient = 2.0
+        damping_force = damping_coefficient * velocity_along_muscle
+
+        # Łączna siła
+        force_magnitude = spring_force + damping_force
+        force = direction * force_magnitude
+
+        self.node_a.body.apply_force_at_world_point(
+            force, self.node_a.body.position
+        )
+        self.node_b.body.apply_force_at_world_point(
+            -force, self.node_b.body.position
+        )
 
 class Creature:
     def __init__(self):
