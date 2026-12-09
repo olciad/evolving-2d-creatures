@@ -1,0 +1,3 @@
+Ocen: 100, symulacja 15 s każda
+Czas jednej oceny: średnio 310 ms, mediana 262 ms, max 1110 ms
+Przebieg 5100 ocen: ok. 26.4 min na jednym rdzeniu
