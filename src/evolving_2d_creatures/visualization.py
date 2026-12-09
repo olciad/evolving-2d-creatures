@@ -43,6 +43,10 @@ class Visualization:
 
         frame = 0
 
+        initial_center_x = sum(
+            joint.body.position.x for joint in creature.joints
+        ) / len(creature.joints)
+
         while self.running:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -65,6 +69,19 @@ class Visualization:
                     f"odległość: {distance:.2f}, "
                     f"długość docelowa: {creature.muscles[0].rest_length:.2f}"
                 )
+
+                positions = [
+                    joint.body.position
+                    for joint in creature.joints
+                ]
+
+                center_x = sum(position.x for position in positions) / len(positions)
+                center_y = sum(position.y for position in positions) / len(positions)
+
+                print(f"Środek masy: ({center_x:.2f}, {center_y:.2f})")
+
+                displacement = center_x - initial_center_x
+                print(f"Przesunięcie od początku: {displacement:.2f}")
 
             # Tymczasowa diagnostyka – raz na sekundę
             if self.clock.get_time() >= 0:
