@@ -85,27 +85,36 @@ Projekt korzysta z `uv`. Wszystkie komendy odpalamy z katalogu repozytorium.
 uv sync
 ```
 
-Program ma jedną komendę z pięcioma podkomendami:
-
-```bash
-uv run evolving-2d-creatures <podkomenda> [flagi]
-```
-
-| Podkomenda | Co robi |
-| ---------- | ------- |
-| `evolve` | Jeden przebieg ewolucji |
-| `random` | Baseline: przeszukiwanie losowe |
-| `experiment` | Wszystkie przebiegi z karty projektu |
-| `benchmark` | Pomiar czasu jednej oceny |
-| `view` | Animacja zapisanego stwora |
-
-Opis flag każdej podkomendy: `uv run evolving-2d-creatures <podkomenda> --help`.
-
-### `evolve` – jeden przebieg ewolucji
+Jeden przebieg ewolucji (ok. 5 min):
 
 ```bash
 uv run evolving-2d-creatures evolve --variant full --seed 0
 ```
+
+Animacja zapisanego stwora:
+
+```bash
+uv run evolving-2d-creatures view results/full/seed_3/best.json
+```
+
+Wszystkie przebiegi z karty projektu (ok. 1 h):
+
+```bash
+uv run evolving-2d-creatures experiment
+```
+
+Baseline, pomiar czasu oceny i testy:
+
+```bash
+uv run evolving-2d-creatures random --seed 0
+uv run evolving-2d-creatures benchmark
+uv run --with pytest pytest tests
+```
+
+Flagi każdej podkomendy są rozwijane poniżej; to samo pokaże `uv run evolving-2d-creatures <podkomenda> --help`.
+
+<details>
+<summary><code>evolve</code> – jeden przebieg ewolucji</summary>
 
 | Flaga | Domyślnie | Opis |
 | ----- | --------- | ---- |
@@ -123,11 +132,10 @@ uv run evolving-2d-creatures evolve --variant full --seed 0
 
 Liczba ocen w przebiegu to `population × (generations + 1)`, domyślnie 5100.
 
-### `random` – baseline
+</details>
 
-```bash
-uv run evolving-2d-creatures random --seed 0
-```
+<details>
+<summary><code>random</code> – baseline: przeszukiwanie losowe</summary>
 
 | Flaga | Domyślnie | Opis |
 | ----- | --------- | ---- |
@@ -137,13 +145,12 @@ uv run evolving-2d-creatures random --seed 0
 | `--out KATALOG` | `results/random/seed_<ziarno>` | Katalog na wyniki |
 | `--workers N` | liczba rdzeni − 1 | Liczba procesów oceniających równolegle |
 
-### `experiment` – wszystkie przebiegi z karty
+</details>
+
+<details>
+<summary><code>experiment</code> – wszystkie przebiegi z karty</summary>
 
 Dla każdego ziarna puszcza pełną ewolucję, stałe ciało i baseline z tym samym budżetem ocen, a na końcu wypisuje najlepszy wynik każdego przebiegu.
-
-```bash
-uv run evolving-2d-creatures experiment
-```
 
 | Flaga | Domyślnie | Opis |
 | ----- | --------- | ---- |
@@ -153,36 +160,30 @@ uv run evolving-2d-creatures experiment
 
 Przyjmuje też flagi algorytmu z `evolve`: `--population`, `--generations`, `--tournament`, `--elites`, `--crossover-rate`, `--parameter-rate`, `--structural-rate`.
 
-### `benchmark` – czas jednej oceny
+</details>
+
+<details>
+<summary><code>benchmark</code> – czas jednej oceny</summary>
 
 Ocenia losowe stwory na jednym rdzeniu i podaje średni czas oceny.
-
-```bash
-uv run evolving-2d-creatures benchmark
-```
 
 | Flaga | Domyślnie | Opis |
 | ----- | --------- | ---- |
 | `--count N` | `100` | Liczba ocenianych stworów |
 | `--seed N` | `0` | Ziarno losowości |
 
-### `view` – animacja stwora
+</details>
+
+<details>
+<summary><code>view</code> – animacja stwora</summary>
 
 Otwiera okno z symulacją zapisanego stwora w tych samych warunkach, w jakich był oceniany. Kamera jedzie za stworem, u góry widać czas i dystans. Po 15 s symulacja zatrzymuje się na ostatniej klatce.
-
-```bash
-uv run evolving-2d-creatures view results/full/seed_3/best.json
-```
 
 | Argument | Opis |
 | -------- | ---- |
 | `genome` | Ścieżka do pliku `best.json` |
 
-### Testy
-
-```bash
-uv run --with pytest pytest tests
-```
+</details>
 
 ## Wyniki
 
@@ -194,7 +195,8 @@ Każdy przebieg zapisuje w swoim katalogu trzy pliki:
 | `best.json` | Genotyp najlepszego stwora przebiegu (do `view`) |
 | `config.json` | Ustawienia, z jakimi przebieg został uruchomiony |
 
-Kolumny `history.csv`:
+<details>
+<summary>Kolumny <code>history.csv</code></summary>
 
 | Kolumna | Znaczenie |
 | ------- | --------- |
@@ -209,6 +211,8 @@ Kolumny `history.csv`:
 | `best_joints` | Liczba stawów najlepszego osobnika pokolenia |
 | `best_muscles` | Liczba mięśni najlepszego osobnika pokolenia |
 | `seconds` | Czas od startu przebiegu |
+
+</details>
 
 Fitness to przesunięcie środka masy stwora w prawo po 15 s symulacji. Ruch w lewo daje wynik ujemny, a symulacja, która się rozsypała, dostaje −1000.
 
