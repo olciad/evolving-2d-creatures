@@ -76,3 +76,147 @@ Gdzie:
 - $ k $– sztywność kątowa (stały parametr na początek),
 - $ \theta $– aktualny kąt,
 - $ \theta_0 $– początkowy, zapamiętany kąt.
+
+## Uruchamianie
+
+Projekt korzysta z `uv`. Wszystkie komendy odpalamy z katalogu repozytorium.
+
+```bash
+uv sync
+```
+
+Program ma jedną komendę z pięcioma podkomendami:
+
+```bash
+uv run evolving-2d-creatures <podkomenda> [flagi]
+```
+
+| Podkomenda | Co robi |
+| ---------- | ------- |
+| `evolve` | Jeden przebieg ewolucji |
+| `random` | Baseline: przeszukiwanie losowe |
+| `experiment` | Wszystkie przebiegi z karty projektu |
+| `benchmark` | Pomiar czasu jednej oceny |
+| `view` | Animacja zapisanego stwora |
+
+Opis flag każdej podkomendy: `uv run evolving-2d-creatures <podkomenda> --help`.
+
+### `evolve` – jeden przebieg ewolucji
+
+```bash
+uv run evolving-2d-creatures evolve --variant full --seed 0
+```
+
+| Flaga | Domyślnie | Opis |
+| ----- | --------- | ---- |
+| `--variant {full,fixed}` | `full` | `full`: ewoluuje ciało i sterowanie; `fixed`: stałe ciało z 4 węzłów, ewoluuje tylko sterowanie |
+| `--seed N` | `0` | Ziarno losowości; to samo ziarno daje ten sam przebieg |
+| `--out KATALOG` | `results/<wariant>/seed_<ziarno>` | Katalog na wyniki |
+| `--workers N` | liczba rdzeni − 1 | Liczba procesów oceniających równolegle |
+| `--population N` | `100` | Rozmiar populacji |
+| `--generations N` | `50` | Liczba pokoleń po pokoleniu zerowym |
+| `--tournament N` | `3` | Rozmiar turnieju |
+| `--elites N` | `2` | Ile najlepszych osobników przechodzi bez zmian |
+| `--crossover-rate P` | `0.7` | Prawdopodobieństwo krzyżowania; `0` to sama mutacja (plan B z karty) |
+| `--parameter-rate P` | `0.15` | Prawdopodobieństwo mutacji pojedynczego parametru |
+| `--structural-rate P` | `0.2` | Prawdopodobieństwo mutacji strukturalnej (tylko wariant `full`) |
+
+Liczba ocen w przebiegu to `population × (generations + 1)`, domyślnie 5100.
+
+### `random` – baseline
+
+```bash
+uv run evolving-2d-creatures random --seed 0
+```
+
+| Flaga | Domyślnie | Opis |
+| ----- | --------- | ---- |
+| `--evaluations N` | `5100` | Budżet ocen, czyli liczba losowych stworów |
+| `--batch N` | `100` | Ile stworów przypada na jeden wiersz historii |
+| `--seed N` | `0` | Ziarno losowości |
+| `--out KATALOG` | `results/random/seed_<ziarno>` | Katalog na wyniki |
+| `--workers N` | liczba rdzeni − 1 | Liczba procesów oceniających równolegle |
+
+### `experiment` – wszystkie przebiegi z karty
+
+Dla każdego ziarna puszcza pełną ewolucję, stałe ciało i baseline z tym samym budżetem ocen, a na końcu wypisuje najlepszy wynik każdego przebiegu.
+
+```bash
+uv run evolving-2d-creatures experiment
+```
+
+| Flaga | Domyślnie | Opis |
+| ----- | --------- | ---- |
+| `--seeds N` | `5` | Liczba ziaren (ziarna `0..N-1`); łącznie `3 × N` przebiegów |
+| `--out KATALOG` | `results` | Katalog główny na wyniki |
+| `--workers N` | liczba rdzeni − 1 | Liczba procesów oceniających równolegle |
+
+Przyjmuje też flagi algorytmu z `evolve`: `--population`, `--generations`, `--tournament`, `--elites`, `--crossover-rate`, `--parameter-rate`, `--structural-rate`.
+
+### `benchmark` – czas jednej oceny
+
+Ocenia losowe stwory na jednym rdzeniu i podaje średni czas oceny.
+
+```bash
+uv run evolving-2d-creatures benchmark
+```
+
+| Flaga | Domyślnie | Opis |
+| ----- | --------- | ---- |
+| `--count N` | `100` | Liczba ocenianych stworów |
+| `--seed N` | `0` | Ziarno losowości |
+
+### `view` – animacja stwora
+
+Otwiera okno z symulacją zapisanego stwora w tych samych warunkach, w jakich był oceniany. Kamera jedzie za stworem, u góry widać czas i dystans. Po 15 s symulacja zatrzymuje się na ostatniej klatce.
+
+```bash
+uv run evolving-2d-creatures view results/full/seed_3/best.json
+```
+
+| Argument | Opis |
+| -------- | ---- |
+| `genome` | Ścieżka do pliku `best.json` |
+
+### Testy
+
+```bash
+uv run --with pytest pytest tests
+```
+
+## Wyniki
+
+Każdy przebieg zapisuje w swoim katalogu trzy pliki:
+
+| Plik | Zawartość |
+| ---- | --------- |
+| `history.csv` | Jeden wiersz na pokolenie (dane do wykresów) |
+| `best.json` | Genotyp najlepszego stwora przebiegu (do `view`) |
+| `config.json` | Ustawienia, z jakimi przebieg został uruchomiony |
+
+Kolumny `history.csv`:
+
+| Kolumna | Znaczenie |
+| ------- | --------- |
+| `generation` | Numer pokolenia (w baseline: numer paczki losowych stworów) |
+| `evaluations` | Liczba ocen wykonanych do końca tego pokolenia |
+| `best_fitness` | Najlepszy fitness w pokoleniu |
+| `mean_fitness` | Średni fitness w pokoleniu |
+| `median_fitness` | Mediana fitnessu w pokoleniu |
+| `best_so_far` | Najlepszy fitness od początku przebiegu |
+| `mean_joints` | Średnia liczba stawów (węzłów) w populacji |
+| `mean_muscles` | Średnia liczba mięśni w populacji |
+| `best_joints` | Liczba stawów najlepszego osobnika pokolenia |
+| `best_muscles` | Liczba mięśni najlepszego osobnika pokolenia |
+| `seconds` | Czas od startu przebiegu |
+
+Fitness to przesunięcie środka masy stwora w prawo po 15 s symulacji. Ruch w lewo daje wynik ujemny, a symulacja, która się rozsypała, dostaje −1000.
+
+### Wyniki w repozytorium
+
+| Ścieżka | Zawartość |
+| ------- | --------- |
+| `results/full/seed_3/` | Najlepszy przebieg: ewolucja ciała i sterowania, ziarno 3, populacja 100, 50 pokoleń, fitness najlepszego stwora 12853 |
+| `results/benchmark.txt` | Zmierzony czas jednej oceny na 100 losowych stworach: średnio 310 ms |
+
+Przebieg da się odtworzyć komendą `uv run evolving-2d-creatures evolve --variant full --seed 3`.
