@@ -27,6 +27,10 @@ $ F = strength \cdot (d - rest\_length) $
 
 Każdy mięsień ma własny czas skurczu i rozciągnięcia determinowane przez wewnętrzyny zegar. 
 
+Mięsień posiada tez tłumienie wyrazone wzorem:
+
+$ F = k(d-L) + c v $
+
 #### Specyfikacja budowy
 
 | Parametr | Opis | Ewolucja |
@@ -49,3 +53,26 @@ Każdy mięsień ma własny czas skurczu i rozciągnięcia determinowane przez w
 | radius | Stały promień dla wszystkich stawów |
 | mass | Stała masa dla wszystkich stawów |
 | friction | Współczynnik tarcia, ewoluowany |
+
+### Dodatkowe cechy
+
+### Spręzystość kątowa
+
+Początkowy kąt jest zapamiętany i traktowany go jako kąt równowagi.
+- Gdy kąt się zmienia, mechanizm generuje siłę próbującą przywrócić poprzedni kąt.
+- Im większe odchylenie, tym większa siła przywracająca.
+- Parametr sztywności określa, jak mocno stworzenie opiera się deformacji.
+Dzięki temu stworzenie może się zginać, ale nie powinno dowolnie zapadać się do linii.
+
+- Każdy staw połączony z co najmniej dwoma mięśniami będzie miał sprężystość kątową.
+- Kąt równowagi zapamiętujemy z początkowego ułożenia stworzenia.
+- Każdy osobnik może mieć inny kształt.
+- Sprężystość pozwala na odkształcenia, ale przeciwdziała nadmiernemu spłaszczeniu.
+- Sztywność kątowa jest na razie stałym parametrem, a nie częścią genotypu.
+
+$ F_{\text{kątowa}} = k \cdot (\theta - \theta_0) $
+
+Gdzie:
+- $ k $– sztywność kątowa (stały parametr na początek),
+- $ \theta $– aktualny kąt,
+- $ \theta_0 $– początkowy, zapamiętany kąt.
