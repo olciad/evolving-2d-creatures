@@ -107,6 +107,9 @@ class Muscle:
             -force, self.node_b.body.position
         )
 
+    def is_extending(self):
+        return self.clock < self.extension_time
+
 class Creature:
     def __init__(self):
         self.joints = []

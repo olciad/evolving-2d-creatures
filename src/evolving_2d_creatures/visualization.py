@@ -82,9 +82,14 @@ class Visualization:
             point_a = muscle.node_a.body.position
             point_b = muscle.node_b.body.position
 
+            if muscle.is_extending():
+                color = (70, 120, 200)  # niebieski
+            else:
+                color = (220, 100, 80)  # czerwony
+
             pygame.draw.line(
                 self.screen,
-                (70, 120, 200),
+                color,
                 (int(point_a.x), int(point_a.y)),
                 (int(point_b.x), int(point_b.y)),
                 5
