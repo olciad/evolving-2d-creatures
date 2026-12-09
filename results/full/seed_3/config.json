@@ -1,0 +1,12 @@
+{
+  "algorithm": "evolution",
+  "variant": "full",
+  "seed": 3,
+  "population": 100,
+  "generations": 50,
+  "tournament_size": 3,
+  "elites": 2,
+  "crossover_rate": 0.7,
+  "parameter_rate": 0.15,
+  "structural_rate": 0.2
+}
